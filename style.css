@@ -1,0 +1,348 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: #1e272e;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 520px;
+    height: 100dvh;
+    max-height: 860px;
+    background-color: #78e08f;
+    display: flex;
+    flex-direction: column;
+    border: 4px solid #3c6382;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.top-bar {
+    flex-shrink: 0;
+    background-color: #2f3640;
+    color: #f5f6fa;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.warehouse-bar {
+    flex-shrink: 0;
+    background-color: #353b48;
+    color: #dcdde1;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-around;
+    font-size: 12px;
+    border-bottom: 2px solid #2f3640;
+}
+
+.field {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background-image: url('sprites/bg.png');
+    background-size: cover;
+    background-position: center;
+    image-rendering: pixelated;
+    box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.hint {
+    position: absolute;
+    top: 10px;
+    width: 100%;
+    text-align: center;
+    color: rgba(0, 0, 0, 0.45);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.grass {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background-image: url('sprites/grass.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.55));
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: popIn 0.25s ease-out;
+}
+
+.chicken {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    background-image: url('sprites/chicken.png');
+    background-size: 100%; /* Увеличивает курицу и отрезает лишние прозрачные поля по краям */
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.55));
+    transform: translate(-50%, -50%);
+    transition: left 0.4s linear, top 0.4s linear;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.hunger-bar {
+    position: absolute;
+    top: 6px; /* Опускаем полоску ближе к голове курицы */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px; /* Делаем аккуратнее и уже */
+    height: 4px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.hunger-fill {
+    height: 100%;
+    background: #2ecc71;
+    width: 100%;
+    transition: width 0.3s;
+}
+
+.egg {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    background-image: url('sprites/egg.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.55));
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    z-index: 3;
+    animation: bounce 0.6s infinite alternate;
+}
+
+/* Аккуратный бейджик количества (x2, x3...) в углу спрайта яйца */
+.egg-badge {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    background-color: #f1c40f;
+    color: #1e272e;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 6px;
+    border: 1px solid #1e272e;
+    pointer-events: none;
+}
+
+.dead-chicken {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    background-image: url('sprites/dead.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.55));
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
+    animation: fadeOut 2s forwards;
+}
+
+/* Жёстко закреплённая зона заводов (верхний ряд управления) */
+.factories-bar {
+    flex-shrink: 0;
+    background-color: #2f3640;
+    padding: 10px 12px 6px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    border-top: 3px solid #1e272e;
+}
+
+.factory-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 11px 8px;
+    border: 2px solid #8c7ae6;
+    border-radius: 8px;
+    background-color: #4834d4;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.factory-btn:disabled {
+    border-color: #7f8fa6;
+    background-color: #57606f;
+    cursor: not-allowed;
+}
+
+.factory-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 5px;
+    width: 0%;
+    background-color: #f1c40f;
+    transition: width 0.2s linear;
+}
+/* Панель улучшений (4 кнопки в ряд) */
+.upgrades-bar {
+    flex-shrink: 0;
+    background-color: #262c34;
+    padding: 8px 10px 2px 10px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    border-top: 3px solid #1e272e;
+}
+
+.upg-btn {
+    padding: 6px 2px;
+    border: 1px solid #f1c40f;
+    border-radius: 6px;
+    background-color: #353b48;
+    color: #f5f6fa;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+}
+
+.upg-btn span {
+    color: #f1c40f;
+}
+
+.upg-btn:active {
+    transform: scale(0.95);
+}
+
+.upg-btn:disabled {
+    border-color: #57606f;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+/* Ряд 2: Автоматизация (3 кнопки в ряд) */
+.auto-bar {
+    flex-shrink: 0;
+    background-color: #262c34;
+    padding: 4px 10px 4px 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+
+.auto-btn {
+    padding: 6px 2px;
+    border: 1px solid #00cec9;
+    border-radius: 6px;
+    background-color: #2d3436;
+    color: #dfe6e9;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+}
+
+.auto-btn span {
+    color: #00cec9;
+}
+
+.auto-btn.bought {
+    border-color: #2ecc71;
+    background-color: #1e3729;
+}
+
+.auto-btn.bought span {
+    color: #2ecc71;
+}
+
+.auto-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.factory-btn.unbuilt {
+    border-color: #e1b12c;
+    background-color: #8c7ae6;
+}
+
+/* Жёстко закреплённая нижняя сетка действий (2 кнопки сверху + широкая продажа снизу) */
+.bottom-bar {
+    flex-shrink: 0;
+    background-color: #2f3640;
+    padding: 4px 12px 12px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.action-btn {
+    padding: 11px 8px;
+    border: none;
+    border-radius: 8px;
+    background-color: #3498db;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+}
+
+.action-btn:active {
+    transform: scale(0.96);
+}
+
+.action-btn:disabled {
+    background-color: #7f8fa6;
+    cursor: not-allowed;
+}
+
+.sell-btn {
+    grid-column: span 2;
+    background-color: #e67e22;
+    padding: 12px;
+    font-size: 14px;
+}
+
+@keyframes popIn {
+    from { transform: translate(-50%, -50%) scale(0); }
+    to { transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes bounce {
+    from { transform: translate(-50%, -50%) translateY(0); }
+    to { transform: translate(-50%, -50%) translateY(-5px); }
+}
+
+@keyframes fadeOut {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(0.8); }
+}
